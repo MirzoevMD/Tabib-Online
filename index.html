@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabib Online - Онлайн-консультации врачей Таджикистана</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .checkbox-wrapper input[type="checkbox"] {
+            margin-top: 5px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Модальное окно согласия -->
+    <div id="consentModal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">⚠️ Важная информация</h2>
+            
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                <p class="text-sm text-gray-700">
+                    <strong>Обратите внимание:</strong> Наш сервис предоставляет <strong>плановую медицинскую помощь</strong> в формате онлайн-консультаций.
+                </p>
+            </div>
+            
+            <div class="space-y-3 text-gray-700 mb-6">
+                <p class="flex items-start">
+                    <span class="text-red-500 mr-2">❌</span>
+                    <span><strong>При острых состояниях</strong> (сильная боль, высокая температура, потеря сознания, кровотечение) немедленно обратитесь в скорую помощь или ближайшее медицинское учреждение.</span>
+                </p>
+                
+                <p class="flex items-start">
+                    <span class="text-green-500 mr-2">✅</span>
+                    <span><strong>Онлайн-консультация подходит для:</strong> общих вопросов здоровья, расшифровки анализов, второго мнения, хронических заболеваний, профилактики.</span>
+                </p>
+                
+                <p class="flex items-start">
+                    <span class="text-blue-500 mr-2">ℹ️</span>
+                    <span><strong>Врач может рекомендовать</strong> очный осмотр в медицинском учреждении при необходимости.</span>
+                </p>
+            </div>
+            
+            <div class="checkbox-wrapper">
+                <input type="checkbox" id="agreeCheckbox">
+                <label for="agreeCheckbox" class="text-sm text-gray-700 cursor-pointer">
+                    Я понимаю, что это плановая медицинская помощь, и при острых состояниях необходимо обратиться за очной помощью в профильные медицинские организации.
+                </label>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button id="proceedButton" disabled class="flex-1 bg-gray-300 text-gray-500 px-6 py-3 rounded-lg font-semibold cursor-not-allowed">
+                    Записаться в Telegram
+                </button>
+                <button onclick="closeModal()" class="px-6 py-3 border-2 border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-100">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <!-- Логотип SVG -->
+                    <div class="w-12 h-12">
+                        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="48" height="48" rx="10" fill="url(#gradient)"/>
+                            <path d="M24 14C24 14 20 14 20 18V30C20 34 24 34 24 34C24 34 28 34 28 30V18C28 14 24 14 24 14Z" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <circle cx="24" cy="21" r="2" fill="white"/>
+                            <path d="M16 24H20" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M28 24H32" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="gradient" x1="0" y1="0" x2="48" y2="48">
+                                    <stop stop-color="#667eea"/>
+                                    <stop offset="1" stop-color="#764ba2"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Tabib Online</h1>
+                        <p class="text-xs text-gray-500">Врачи Таджикистана онлайн</p>
+                    </div>
+                </div>
+                <a href="tel:+992052284242" class="hidden md:flex items-center space-x-2 text-blue-600 hover:text-blue-700">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                    </svg>
+                    <span class="font-semibold">+992 052 284242</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-16 md:py-24">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">
+                    Консультация врача не выходя из дома
+                </h2>
+                <p class="text-xl md:text-2xl mb-4 text-blue-100">
+                    Из любой точки мира — Россия, Казахстан, Европа
+                </p>
+                <p class="text-lg mb-8 text-blue-100">
+                    Из любого региона Таджикистана — Памир, Худжанд, Куляб
+                </p>
+                
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 mb-8 inline-block">
+                    <p class="text-2xl font-bold mb-2">От 50 сомони</p>
+                    <p class="text-sm text-blue-100">Консультация онлайн (телемедицина)</p>
+                </div>
+                
+                <button onclick="openModal()" class="bg-white text-purple-600 px-8 py-4 rounded-lg text-lg font-bold hover:bg-blue-50 transition shadow-lg transform hover:scale-105">
+                    📱 Записаться сейчас
+                </button>
+                
+                <p class="mt-4 text-sm text-blue-100">
+                    ⏱️ Мы всегда на связи и гарантируем своевременный ответ
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Для кого Section -->
+    <section class="py-16 bg-gradient-to-br from-blue-50 to-purple-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800">
+                Особенно актуально для
+            </h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover">
+                    <div class="text-4xl mb-4">🌍</div>
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Трудовых мигрантов</h3>
+                    <p class="text-gray-600">
+                        Работаете за рубежом? Платная медицина там стоит очень дорого. 
+                        У нас — консультация от 50 сомони. 
+                        <strong>Консультация на удобном для вас языке.</strong>
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover">
+                    <div class="text-4xl mb-4">🏔️</div>
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Жителей отдаленных регионов</h3>
+                    <p class="text-gray-600">
+                        Живете на Памире, в Кулябе, других регионах? 
+                        Получите консультацию опытных врачей Душанбе <strong>без очередей</strong>, не тратя время и деньги на дорогу.
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover">
+                    <div class="text-4xl mb-4">👨‍👩‍👧‍👦</div>
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Семей с детьми</h3>
+                    <p class="text-gray-600">
+                        Маме не нужно везти больного ребенка в клинику и <strong>стоять в очередях</strong>. 
+                        Педиатр проконсультирует онлайн — быстро, удобно, безопасно.
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-2 border-purple-200">
+                    <div class="text-4xl mb-4">⚕️</div>
+                    <h3 class="text-xl font-bold mb-3 text-gray-800">Планирующих операцию</h3>
+                    <p class="text-gray-600">
+                        Нужна плановая операция? Мы не только проконсультируем, но и <strong>поможем с выбором опытного хирурга</strong> в Душанбе и других городах, используя наши профессиональные связи и многолетний опыт работы.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Почему мы Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4 text-gray-800">
+                Почему Tabib Online?
+            </h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
+                Мы не просто телемедицина — мы тщательный отбор высококвалифицированных врачей и постоянный контроль качества выданных вам рекомендаций
+            </p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <div class="bg-gradient-to-br from-blue-50 to-white p-6 rounded-xl border border-blue-100">
+                    <div class="text-3xl mb-3">🎓</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Опыт в ведущих клиниках</h3>
+                    <p class="text-gray-600 text-sm">
+                        Руководитель сервиса — врач с многолетним опытом работы в ведущих клиниках Московского региона. 
+                        Зарубежное обучение и практика.
+                    </p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-purple-50 to-white p-6 rounded-xl border border-purple-100">
+                    <div class="text-3xl mb-3">🔬</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Доказательная медицина</h3>
+                    <p class="text-gray-600 text-sm">
+                        Работаем по современным научным протоколам лечения. 
+                        Рекомендуем препараты с доказанной эффективностью, а не случайные средства. 
+                        Каждое назначение обосновано.
+                    </p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-green-50 to-white p-6 rounded-xl border border-green-100">
+                    <div class="text-3xl mb-3">⚡</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Быстро и удобно</h3>
+                    <p class="text-gray-600 text-sm">
+                        Запись за 5 минут через Telegram-бот (удобно для тех, кто знаком с современными технологиями) или по телефону. 
+                        Консультация в удобное для вас время — с 9:00 до 20:00 ежедневно.
+                    </p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-yellow-50 to-white p-6 rounded-xl border border-yellow-100">
+                    <div class="text-3xl mb-3">💰</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Доступные цены</h3>
+                    <p class="text-gray-600 text-sm">
+                        От 50 сомони за консультацию. В десятки раз дешевле чем платная медицина за рубежом. 
+                        Значительная экономия для наших соотечественников.
+                    </p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-red-50 to-white p-6 rounded-xl border border-red-100">
+                    <div class="text-3xl mb-3">🔒</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Конфиденциальность</h3>
+                    <p class="text-gray-600 text-sm">
+                        Полная анонимность и защита персональных данных. 
+                        Можете обсудить деликатные вопросы здоровья в комфортной обстановке.
+                    </p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-indigo-50 to-white p-6 rounded-xl border border-indigo-100">
+                    <div class="text-3xl mb-3">📄</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-800">Полное сопровождение</h3>
+                    <p class="text-gray-600 text-sm">
+                        Письменные рекомендации и рецепты. Направления на дополнительные анализы и обследования. 
+                        Помощь в расшифровке результатов. Возможность повторной консультации для обсуждения динамики лечения.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Врачи и цены -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4 text-gray-800">
+                Наши врачи и цены
+            </h2>
+            <p class="text-center text-gray-600 mb-12">
+                Высококвалифицированные специалисты с опытом работы
+            </p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-blue-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Терапевт</h3>
+                            <p class="text-sm text-gray-500">30 минут</p>
+                        </div>
+                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold text-sm">50 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Гипертоническая болезнь, ИБС, сердечная недостаточность, ХОБЛ, бронхиальная астма, ОРВИ, грипп, хронический гастрит, язвенная болезнь, сахарный диабет, анемия
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-green-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Педиатр</h3>
+                            <p class="text-sm text-gray-500">30 минут</p>
+                        </div>
+                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full font-bold text-sm">60 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        ОРВИ, бронхит, пневмония, атопический дерматит, диатез, аллергические реакции, вопросы вакцинации, нарушения питания, отставание в развитии, кишечные инфекции
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-red-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Кардиолог</h3>
+                            <p class="text-sm text-gray-500">30 минут</p>
+                        </div>
+                        <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full font-bold text-sm">60 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Стенокардия, инфаркт миокарда (реабилитация), аритмии (фибрилляция предсердий, экстрасистолия), пороки сердца, кардиомиопатии, артериальная гипертензия, атеросклероз
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-purple-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Эндокринолог</h3>
+                            <p class="text-sm text-gray-500">30 минут</p>
+                        </div>
+                        <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full font-bold text-sm">60 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Сахарный диабет 1 и 2 типа, гипотиреоз, гипертиреоз, тиреоидит, узловой зоб, диффузный токсический зоб, ожирение, метаболический синдром, остеопороз
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-indigo-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Уролог</h3>
+                            <p class="text-sm text-gray-500">30 минут</p>
+                        </div>
+                        <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm">60 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Хронический простатит, аденома простаты, уретрит, цистит, мочекаменная болезнь, эректильная дисфункция, мужское бесплодие, инфекции передающиеся половым путем
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-orange-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Хирург</h3>
+                            <p class="text-sm text-gray-500">30 минут</p>
+                        </div>
+                        <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full font-bold text-sm">60 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Грыжи (паховая, пупочная, послеоперационная), желчнокаменная болезнь, хронический аппендицит, варикозное расширение вен, геморрой, липомы, атеромы, послеоперационная реабилитация, консультации по подготовке к плановым операциям, второе мнение
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-pink-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">ЛОР</h3>
+                            <p class="text-sm text-gray-500">30 минут</p>
+                        </div>
+                        <span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-full font-bold text-sm">60 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Хронический тонзиллит, синуситы (гайморит, фронтит), хронический отит, ларингит, фарингит, аденоиды, полипы носа, искривление носовой перегородки, хронический ринит, вазомоторный ринит, потеря слуха, шум в ушах, серные пробки
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-md card-hover border-t-4 border-yellow-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Повторная</h3>
+                            <p class="text-sm text-gray-500">20 минут</p>
+                        </div>
+                        <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-bold text-sm">30 сом</span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Повторная консультация по тому же вопросу в течение 30 дней. Коррекция лечения, обсуждение результатов анализов
+                    </p>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="openModal()" class="gradient-bg text-white px-8 py-4 rounded-lg text-lg font-bold hover:shadow-lg transition transform hover:scale-105">
+                    Записаться на консультацию
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Как это работает -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800">
+                Как это работает?
+            </h2>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="space-y-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl font-bold">1</div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2 text-gray-800">Оставьте заявку</h3>
+                            <p class="text-gray-600">
+                                Через Telegram-бот (заполните простую форму за 2-3 минуты) или позвоните нам по телефону <strong>+992 052 284242</strong>. 
+                                Выбирайте удобный для вас способ!
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl font-bold">2</div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2 text-gray-800">Согласование времени</h3>
+                            <p class="text-gray-600">Мы свяжемся с вами для уточнения удобного времени консультации</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl font-bold">3</div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2 text-gray-800">Оплата</h3>
+                            <p class="text-gray-600">
+                                После согласования времени — оплачиваете консультацию удобным способом 
+                                (перевод на карту, M-Dastras, Dushanbe City, электронный кошелек)
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl font-bold">4</div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2 text-gray-800">Консультация</h3>
+                            <p class="text-gray-600">
+                                В назначенное время врач связывается с вами удобным для вас способом. 
+                                Можете показать анализы, задать вопросы
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl font-bold">5</div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-2 text-gray-800">Рекомендации и дальнейшее наблюдение</h3>
+                            <p class="text-gray-600">
+                                Получаете письменные рекомендации, рецепт (если нужно), план лечения. 
+                                При необходимости — направление на дополнительное обследование с возможностью повторной консультации для обсуждения результатов. 
+                                Можете задать дополнительные вопросы в течение 24 часов
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Способы оплаты -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">
+                Удобные способы оплаты
+            </h2>
+            
+            <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-md">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold mb-3 text-gray-800">💳 Банковские карты:</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>• Alif Bank</li>
+                            <li>• Dushanbe City</li>
+                            <li>• Любые таджикские карты</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold mb-3 text-gray-800">📱 Электронные кошельки:</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li>• M-Dastras</li>
+                            <li>• Кошелек по номеру телефона</li>
+                            <li>• Международные переводы</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800">
+                Частые вопросы
+            </h2>
+            
+            <div class="max-w-3xl mx-auto space-y-4">
+                <details class="bg-gray-50 p-6 rounded-lg">
+                    <summary class="font-bold text-lg cursor-pointer text-gray-800">Можно ли получить больничный лист или рецепт?</summary>
+                    <p class="mt-3 text-gray-600">Мы предоставляем письменные рекомендации и можем выписать рецепт. Больничный лист можно получить только при очном осмотре в медицинской организации.</p>
+                </details>
+                
+                <details class="bg-gray-50 p-6 rounded-lg">
+                    <summary class="font-bold text-lg cursor-pointer text-gray-800">Я нахожусь за рубежом, могу получить консультацию?</summary>
+                    <p class="mt-3 text-gray-600">
+                        Да! Наш сервис доступен в том числе для наших соотечественников, находящихся за рубежом. 
+                        Консультация доступна из любой страны. Общаемся на удобном для вас языке.
+                    </p>
+                </details>
+                
+                <details class="bg-gray-50 p-6 rounded-lg">
+                    <summary class="font-bold text-lg cursor-pointer text-gray-800">Можно ли показать анализы врачу?</summary>
+                    <p class="mt-3 text-gray-600">
+                        Да, вы можете загрузить фото анализов, результатов УЗИ, рентгена в чат-бот или отправить через удобный для вас мессенджер. 
+                        Врач изучит их до консультации и даст подробные разъяснения.
+                    </p>
+                </details>
+                
+                <details class="bg-gray-50 p-6 rounded-lg">
+                    <summary class="font-bold text-lg cursor-pointer text-gray-800">Что если мне нужна срочная помощь?</summary>
+                    <p class="mt-3 text-gray-600">При острых состояниях (сильная боль, высокая температура, кровотечение) немедленно обратитесь в скорую помощь или ближайшую больницу. Онлайн-консультации подходят для плановой помощи.</p>
+                </details>
+                
+                <details class="bg-gray-50 p-6 rounded-lg">
+                    <summary class="font-bold text-lg cursor-pointer text-gray-800">Консультация конфиденциальна?</summary>
+                    <p class="mt-3 text-gray-600">Да, все ваши данные защищены. Переписка шифруется, медицинская информация не передается третьим лицам. Полная анонимность.</p>
+                </details>
+                
+                <details class="bg-gray-50 p-6 rounded-lg">
+                    <summary class="font-bold text-lg cursor-pointer text-gray-800">Какие гарантии качества?</summary>
+                    <p class="text-gray-600 text-sm mt-3">
+                        Все врачи имеют дипломы и сертификаты специалиста. 
+                        Руководитель сервиса — врач с многолетним опытом работы в ведущих клиниках Московского региона. 
+                        Работаем по стандартам доказательной медицины. Контроль качества каждой консультации.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Final -->
+    <section class="gradient-bg text-white py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                Получите консультацию прямо сейчас
+            </h2>
+            <p class="text-xl mb-8 text-blue-100">
+                Мы всегда готовы помочь вам
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button onclick="openModal()" class="bg-white text-purple-600 px-8 py-4 rounded-lg text-lg font-bold hover:bg-blue-50 transition shadow-lg transform hover:scale-105">
+                    📱 Записаться в Telegram
+                </button>
+                <a href="tel:+992052284242" class="bg-white/20 backdrop-blur text-white border-2 border-white px-8 py-4 rounded-lg text-lg font-bold hover:bg-white/30 transition">
+                    📞 Позвонить сейчас
+                </a>
+            </div>
+            
+            <div class="mt-8 text-blue-100">
+                <p>📞 Телефон: +992 052 284242</p>
+                <p>⏰ Работаем: 9:00 — 20:00 (ежедневно)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-8">
+        <div class="container mx-auto px-4">
+            <div class="text-center">
+                <p class="mb-2">&copy; 2026 Tabib Online. Все права защищены.</p>
+                <p class="text-sm text-gray-400">
+                    Онлайн-консультации врачей Таджикистана. Доступно из любой точки мира.
+                </p>
+                <p class="text-xs text-gray-500 mt-4">
+                    Информация на сайте не является публичной офертой и носит справочный характер. 
+                    Онлайн-консультация не заменяет очный осмотр при необходимости.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Модальное окно
+        function openModal() {
+            document.getElementById('consentModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('consentModal').style.display = 'none';
+            document.getElementById('agreeCheckbox').checked = false;
+            updateProceedButton();
+        }
+        
+        // Закрытие по клику вне модального окна
+        window.onclick = function(event) {
+            const modal = document.getElementById('consentModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+        
+        // Активация кнопки при согласии
+        const checkbox = document.getElementById('agreeCheckbox');
+        const proceedButton = document.getElementById('proceedButton');
+        
+        checkbox.addEventListener('change', updateProceedButton);
+        
+        function updateProceedButton() {
+            if (checkbox.checked) {
+                proceedButton.disabled = false;
+                proceedButton.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                proceedButton.classList.add('gradient-bg', 'text-white', 'hover:shadow-lg', 'cursor-pointer');
+                proceedButton.onclick = function() {
+                    window.open('https://t.me/TabibOnline_bot', '_blank');
+                };
+            } else {
+                proceedButton.disabled = true;
+                proceedButton.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                proceedButton.classList.remove('gradient-bg', 'text-white', 'hover:shadow-lg', 'cursor-pointer');
+                proceedButton.onclick = null;
+            }
+        }
+        
+        // Плавная прокрутка
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
